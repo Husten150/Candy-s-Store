@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Search, ShoppingBag, UserRound, Store } from "lucide-react";
 import { auth } from "@/auth";
+import { NeonSignOutButton } from "@/components/neon-sign-out-button";
 
 export async function SiteHeader() {
   const session = await auth().catch(error => {
-    // Keep public storefront navigation available if Auth.js environment
-    // variables have not yet been configured in the hosting environment.
     console.error("Could not read the visitor session:", error);
     return null;
   });
@@ -18,7 +17,7 @@ export async function SiteHeader() {
           <Link href="/" className="brand"><span className="brand-mark">c</span><span>Candy<span>Store</span><small>SHOP HAPPY.</small></span></Link>
           <form action="/shop" className="search"><Search size={18} /><input name="q" placeholder="Search products, brands and more..." /><button>Search</button></form>
           <nav className="header-links">
-            {session?.user ? <Link href="/account"><UserRound size={18} /> My account</Link> : <Link href="/login"><UserRound size={18} /> Sign in</Link>}
+            {session?.user ? <><Link href="/account"><UserRound size={18} /> My account</Link><NeonSignOutButton /></> : <Link href="/login"><UserRound size={18} /> Sign in</Link>}
             <Link href="/cart"><ShoppingBag size={18} /> Cart</Link>
             <Link href="/vendor/apply"><Store size={18} /> Sell</Link>
           </nav>
