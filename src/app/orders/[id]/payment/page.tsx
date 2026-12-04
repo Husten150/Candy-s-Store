@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default async function PaymentReturn({params}:{params:Promise<{id:string}>}){const {id}=await params;return <main className="container page"><div className="panel"><span className="eyebrow">PAYMENT RETURN</span><h1 style={{fontSize:30}}>We're confirming your payment</h1><p className="muted">Your order will update after Paystack sends its verified webhook. Refresh your account orders in a moment.</p><Link className="btn" href="/account">View my orders</Link><p className="muted">Order reference: {id}</p></div></main>}

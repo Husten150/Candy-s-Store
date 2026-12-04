@@ -1,0 +1,5 @@
+import { requireUser } from "@/lib/auth-helpers";
+import { prisma } from "@/lib/prisma";
+import { formatNaira } from "@/lib/utils";
+import Image from "next/image";
+export default async function CartPage(){const user=await requireUser();const cart=await prisma.cart.findUnique({where:{userId:user.id},include:{items:{include:{product:true}}}});const items=cart?.items??[];const total=items.reduce((s,i)=>s+i.product.priceKobo*i.quantity,0);return <main className="container page"><h1 style={{fontSize:34}}>Your shopping cart</h1>{items.length?<div className="panel">{items.map(i=><div key={i.id} style={{display:"flex",gap:15,padding:"12px 0",borderBottom:"1px solid var(--line)"}}><Image src={i.product.images[0]} alt={i.product.name} width={90} height={80} style={{objectFit:"cover",borderRadius:8}}/><div><b>{i.product.name}</b><p className="muted">Qty: {i.quantity}</p>{formatNaira(i.product.priceKobo*i.quantity)}</div></div>)}<h2>Subtotal: {formatNaira(total)}</h2><a className="btn" href="/checkout">Continue to checkout →</a></div>:<div className="notice">Your cart is empty. <a href="/shop">Browse products →</a></div>}</main>}

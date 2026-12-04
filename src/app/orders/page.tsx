@@ -1,0 +1,4 @@
+import { requireUser } from "@/lib/auth-helpers";
+import { prisma } from "@/lib/prisma";
+import { formatNaira } from "@/lib/utils";
+export default async function OrdersPage(){const user=await requireUser();const orders=await prisma.order.findMany({where:{userId:user.id},include:{items:true,payment:true},orderBy:{createdAt:"desc"}});return <main className="container page"><span className="eyebrow">YOUR PURCHASES</span><h1 style={{fontSize:34}}>Your orders</h1><div className="panel table-wrap"><table><thead><tr><th>Order</th><th>Items</th><th>Payment</th><th>Status</th><th>Total</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td>{o.orderNumber}</td><td>{o.items.length}</td><td>{o.payment?.status??"Awaiting payment"}</td><td><span className="pill">{o.status}</span></td><td>{formatNaira(o.totalKobo)}</td></tr>)}</tbody></table>{!orders.length&&<p className="muted">No orders yet. <a href="/shop">Start shopping →</a></p>}</div></main>}
