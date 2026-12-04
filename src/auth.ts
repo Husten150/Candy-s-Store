@@ -7,8 +7,8 @@ import { neonAuth } from "@/lib/auth/server";
  */
 export async function auth() {
   const { data } = await neonAuth.getSession();
-  const identity = data?.user;
-  if (!identity?.email) return null;
+  if (!data?.user?.email) return null;
+  const identity = data.user;
 
   const email = identity.email.toLowerCase();
   const name = identity.name?.trim() || email;
