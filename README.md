@@ -1,11 +1,11 @@
 # Candy Store — Multi-vendor marketplace
 
-Next.js App Router + Neon PostgreSQL + Prisma + Auth.js + Paystack (NGN).
+Next.js App Router + Neon PostgreSQL + Neon Auth + Prisma + Paystack (NGN).
 
 ## Included in this foundation
 - Premium responsive storefront, category browsing, product detail pages
 - Neon-hosted PostgreSQL/Prisma data model for users, vendors, products, carts, addresses, orders, payments and reviews
-- Auth.js credentials sign-in, optional Google sign-in, registration with bcrypt password hashing
+- Neon Auth-managed email/password and email OTP sign-in, sign-up, sessions, and optional Google social sign-in
 - Role-aware server-side access helpers (`CUSTOMER`, `VENDOR`, `ADMIN`)
 - Vendor application flow and admin vendor-approval API
 - Product listing and vendor product-creation API (approved vendors only)
@@ -74,8 +74,31 @@ Run all Neon CLI commands from the repository root (the folder containing `packa
 - Prisma CLI operations use the direct connection: `DIRECT_URL`, falling back to Neon CLI's `DATABASE_URL_UNPOOLED`, then `DATABASE_URL`.
 - The Prisma data model and existing queries remain unchanged.
 
-## Authentication note
-This repository already uses Auth.js (NextAuth) with the Prisma adapter for credentials and optional Google login. The Neon `auth: true` declaration provisions Neon Managed Auth (Better Auth) as a separate service; it does not automatically replace or connect to Auth.js. The existing Auth.js login remains active to avoid breaking current users. Migrating the application login to Neon Managed Auth requires a deliberate authentication migration and schema/route changes.
+## Neon Auth setup
+
+The marketplace now uses Neon Auth as its authentication provider. The browser client uses `NEXT_PUBLIC_NEON_AUTH_URL`; the server handler and session verifier use `NEON_AUTH_BASE_URL`. Both must be the exact Auth URL copied from the Neon Console and must end in `/neondb/auth`.
+
+1. Install dependencies and generate Prisma Client:
+
+   ```bash
+   npm install
+   npm run db:generate
+   ```
+
+2. Add the following variables to `.env.local` and to the Vercel project (Production, Preview, and Development as needed):
+
+   - `NEON_AUTH_BASE_URL` = the Neon Auth URL.
+   - `NEXT_PUBLIC_NEON_AUTH_URL` = the same Neon Auth URL.
+   - `NEON_AUTH_COOKIE_SECRET` = a unique random secret with at least 32 characters. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
+   - Keep the existing Neon PostgreSQL `DATABASE_URL` and `DATABASE_URL_UNPOOLED` / `DIRECT_URL` variables.
+
+3. Restart the local server or redeploy on Vercel after setting the variables.
+
+4. Open `/register` to create a Neon Auth account and `/login` to sign in. Google sign-in must also be enabled and configured in the Neon Auth settings.
+
+The server session bridge links Neon Auth identities to the marketplace's Prisma `User` row by email. This preserves existing orders, carts, and vendor records for users who register in Neon Auth using the same email address. Existing Auth.js password hashes are not imported into Neon Auth; returning users must create/reset their Neon Auth credentials once. Marketplace roles remain stored in Prisma and are never taken from browser-supplied data.
+
+The JWKS URL is Neon Auth's signing-key discovery endpoint. The official Neon Auth SDK validates and manages sessions for the app; the project does not need to manually hardcode or parse the JWKS response.
 
 ## Paystack setup
 Configure your Paystack webhook URL as:
