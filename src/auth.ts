@@ -1,45 +1,45 @@
-import NextAuth from "next-auth";
-import Credentials from "next-auth/providers/credentials";
-import Google from "next-auth/providers/google";
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import { compare } from "bcryptjs";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { neonAuth } from "@/lib/auth/server";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(prisma),
-  session: { strategy: "jwt" },
-  pages: { signIn: "/login" },
-  providers: [
-    Credentials({
-      credentials: { email: {}, password: {} },
-      async authorize(raw) {
-        const parsed = z.object({ email: z.string().email(), password: z.string().min(8) }).safeParse(raw);
-        if (!parsed.success) return null;
-        const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
-        if (!user?.passwordHash || !(await compare(parsed.data.password, user.passwordHash))) return null;
-        return { id: user.id, name: user.name, email: user.email, role: user.role };
-      }
-    }),
-    ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET ? [Google({
-      clientId: process.env.AUTH_GOOGLE_ID, clientSecret: process.env.AUTH_GOOGLE_SECRET
-    })] : [])
-  ],
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user) token.role = (user as { role?: string }).role ?? "CUSTOMER";
-      if (token.sub && !token.role) {
-        const dbUser = await prisma.user.findUnique({ where: { id: token.sub }, select: { role: true } });
-        token.role = dbUser?.role ?? "CUSTOMER";
-      }
-      return token;
+/**
+ * Expose a NextAuth-compatible session shape to the existing marketplace
+ * routes while Neon Auth owns credentials, cookies and session validation.
+ * The Prisma user is linked by email so existing orders and carts are retained.
+ */
+export async function auth() {
+  const { data: session } = await neonAuth.getSession();
+  const identity = session?.user;
+  if (!identity?.email) return null;
+
+  const email = identity.email.toLowerCase();
+  const name = identity.name?.trim() || email;
+  const appUser = await prisma.user.upsert({
+    where: { email },
+    create: {
+      id: identity.id,
+      name,
+      email,
+      image: identity.image ?? null,
     },
-    async session({ session, token }) {
-      if (session.user && token.sub) {
-        session.user.id = token.sub;
-        session.user.role = (token.role as "CUSTOMER" | "VENDOR" | "ADMIN") ?? "CUSTOMER";
-      }
-      return session;
-    }
-  }
-});
+    update: {
+      name,
+      ...(identity.image ? { image: identity.image } : {}),
+    },
+    select: { id: true, name: true, email: true, image: true, role: true },
+  });
+
+  return {
+    user: {
+      id: appUser.id,
+      name: appUser.name,
+      email: appUser.email,
+      image: appUser.image,
+      role: appUser.role,
+    },
+    expires: session.expiresAt
+      ? new Date(session.expiresAt).toISOString()
+      : new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+  };
+}
+
+export const handlers = neonAuth.handler();
