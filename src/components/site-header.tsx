@@ -3,14 +3,12 @@ import { Search, ShoppingBag, UserRound, Store } from "lucide-react";
 import { auth } from "@/auth";
 
 export async function SiteHeader() {
-  let session = null;
-  try {
-    session = await auth();
-  } catch (error) {
+  const session = await auth().catch(error => {
     // Keep public storefront navigation available if Auth.js environment
     // variables have not yet been configured in the hosting environment.
     console.error("Could not read the visitor session:", error);
-  }
+    return null;
+  });
 
   return (
     <>
