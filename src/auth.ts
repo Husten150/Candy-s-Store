@@ -36,8 +36,8 @@ export async function auth() {
       image: appUser.image,
       role: appUser.role,
     },
-    expires: session.expiresAt
-      ? new Date(session.expiresAt).toISOString()
+    expires: session.session.expiresAt
+      ? new Date(session.session.expiresAt).toISOString()
       : new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
   };
 }
