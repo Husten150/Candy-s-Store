@@ -12,7 +12,12 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid checkout request" }, { status: 400 });
   const { addressId, idempotencyKey, customerNote } = parsed.data;
   const existing = await prisma.order.findUnique({ where: { idempotencyKey }, include: { payment: true } });
-  if (existing) return NextResponse.json({ order: existing });
+  if (existing) {
+    if (existing.userId !== session.user.id) {
+      return NextResponse.json({ error: "Idempotency key has already been used" }, { status: 409 });
+    }
+    return NextResponse.json({ order: existing });
+  }
   const address = await prisma.address.findFirst({ where: { id: addressId, userId: session.user.id } });
   if (!address) return NextResponse.json({ error: "Choose a valid delivery address" }, { status: 400 });
   const cart = await prisma.cart.findUnique({ where: { userId: session.user.id }, include: { items: { include: { product: { include: { vendor: true } } } } } });
