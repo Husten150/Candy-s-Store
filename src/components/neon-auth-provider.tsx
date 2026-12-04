@@ -17,6 +17,7 @@ export function NeonAuthProvider({ children }: { children: ReactNode }) {
       onSessionChange={() => router.refresh()}
       emailOTP
       social={{ providers: ["google"] }}
+      credentials={{ forgotPassword: true }}
       redirectTo="/account"
       Link={Link}
     >
