@@ -125,3 +125,11 @@ This repository is a deployable engineering foundation, not a fully audited prod
 - Prices and stock are always read from the database at checkout; never trust client totals.
 - Payment webhook signature and amount are verified server-side.
 - Do not commit `.env` or payment credentials.
+
+### Google sign-in and password recovery
+
+- The Neon Auth UI provider enables the Google button and the forgot-password flow. The Google provider must also be enabled in the Neon Console under the project's Auth settings.
+- In Neon Console, open the Auth configuration for this project, enable Google, and enter the Google OAuth client ID and client secret obtained from Google Cloud Console. Add the callback/redirect URI shown by Neon to the Google OAuth client's Authorized redirect URIs. Use the exact URI displayed by Neon; do not guess or substitute a generic NextAuth callback.
+- Add the production Candy Store URL (and localhost for development, if shown as an allowed origin/redirect setting) to the allowed origins/redirect URLs in Neon Auth.
+- The sign-in page links to `/auth/forgot-password`; the Neon Auth dynamic page also provides its reset-password view. Configure the email sender/provider in Neon Auth so reset emails can be delivered.
+- Google OAuth credentials and email-provider credentials belong in Neon Console, not in source code or committed environment files.
