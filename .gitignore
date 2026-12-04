@@ -4,5 +4,6 @@ out
 .env
 .env.*
 !.env.example
+.neon
 coverage
 .DS_Store
