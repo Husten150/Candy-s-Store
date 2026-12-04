@@ -16,7 +16,7 @@ Next.js App Router + Neon PostgreSQL + Prisma + Auth.js + Paystack (NGN).
 - Admin overview API and dashboard summary
 
 ## Requirements
-- Node.js 20+
+- Node.js 20.19+ (required by the Neon config tooling)
 - Neon account and a Neon PostgreSQL project
 - Paystack account for payments (start with test keys)
 
