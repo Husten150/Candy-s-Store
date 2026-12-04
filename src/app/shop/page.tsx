@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import { formatNaira } from "@/lib/utils";
 
 export default async function Shop({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
   const params = await searchParams;
-  let products: Awaited<ReturnType<typeof prisma.product.findMany>> = [];
+  let products: Prisma.ProductGetPayload<{ include: { category: true; vendor: true } }>[] = [];
   let catalogUnavailable = false;
 
   try {
