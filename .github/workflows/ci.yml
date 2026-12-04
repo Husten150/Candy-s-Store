@@ -5,7 +5,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/candy_store
-      AUTH_SECRET: ci-only-not-for-production
+      NEON_AUTH_BASE_URL: https://ci.neonauth.example/neondb/auth
+      NEXT_PUBLIC_NEON_AUTH_URL: https://ci.neonauth.example/neondb/auth
+      NEON_AUTH_COOKIE_SECRET: ci-only-cookie-secret-with-more-than-32-characters
       NEXT_PUBLIC_APP_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
