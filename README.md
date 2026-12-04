@@ -50,13 +50,13 @@ Run all Neon CLI commands from the repository root (the folder containing `packa
    npm run db:generate
    ```
 
-5. Apply the Prisma schema to the Neon production branch:
+5. Initialize the Neon database schema. This repository currently has no checked-in Prisma migration history, so for the initial setup run:
 
    ```bash
-   npm run db:deploy
+   npm run db:push
    ```
 
-   For a first-time local development database, use `npm run db:migrate` instead, then seed optional starter data with `npm run db:seed`.
+   Do not use `npm run db:deploy` until Prisma migration files have been created and committed. For ongoing production schema changes, create and review migrations in development with `npm run db:migrate`, commit the generated `prisma/migrations` directory, and apply them to production with `npm run db:deploy`. Seed optional starter categories/admin data with `npm run db:seed` only after reviewing the seed credentials and using a strong one-time admin password.
 
 6. Configure the Vercel project environment with the Neon pooled `DATABASE_URL`, the Neon direct `DATABASE_URL_UNPOOLED` (or `DIRECT_URL`), plus the existing Auth.js and Paystack environment variables. Do not commit `.env.local` or secrets.
 
