@@ -1,10 +1,10 @@
 # Candy Store — Multi-vendor marketplace
 
-Next.js App Router + TypeScript + PostgreSQL + Prisma + Auth.js + Paystack (NGN).
+Next.js App Router + Neon PostgreSQL + Prisma + Auth.js + Paystack (NGN).
 
 ## Included in this foundation
 - Premium responsive storefront, category browsing, product detail pages
-- PostgreSQL/Prisma data model for users, vendors, products, carts, addresses, orders, payments and reviews
+- Neon-hosted PostgreSQL/Prisma data model for users, vendors, products, carts, addresses, orders, payments and reviews
 - Auth.js credentials sign-in, optional Google sign-in, registration with bcrypt password hashing
 - Role-aware server-side access helpers (`CUSTOMER`, `VENDOR`, `ADMIN`)
 - Vendor application flow and admin vendor-approval API
@@ -17,18 +17,65 @@ Next.js App Router + TypeScript + PostgreSQL + Prisma + Auth.js + Paystack (NGN)
 
 ## Requirements
 - Node.js 20+
-- PostgreSQL 14+
+- Neon account and a Neon PostgreSQL project
 - Paystack account for payments (start with test keys)
 
-## Setup
-1. Copy `.env.example` to `.env` and set `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`, and Paystack keys.
-2. Install dependencies: `npm install`
-3. Generate Prisma client: `npm run db:generate`
-4. Create/apply schema: `npm run db:migrate`
-5. Seed categories: `npm run db:seed`
-6. Start locally: `npm run dev`
+## Neon setup
+Run all Neon CLI commands from the repository root (the folder containing `package.json`).
 
-To seed an administrator, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in the environment before running the seed command. Use a unique, strong password and remove these seed variables afterwards.
+1. Install the Neon CLI:
+
+   ```bash
+   npm i -g neon@latest
+   ```
+
+   If global installation fails, use `npx neon@latest` in place of `neon` in the commands below. If a command opens a browser sign-in, complete the sign-in in that browser. If authentication times out or fails, run `neon login` and retry.
+
+2. Link this app to the specified Neon project and declare Postgres plus Neon Auth:
+
+   ```bash
+   neon init -y --org-id org-red-night-81639678 --project-id calm-cloud-99722070 --branch production --services postgres,auth
+   ```
+
+3. Apply the declared Neon services and pull connection variables into `.env.local` (or `.env` if it already exists):
+
+   ```bash
+   neon deploy
+   ```
+
+4. Install project dependencies and generate Prisma Client:
+
+   ```bash
+   npm install
+   npm run db:generate
+   ```
+
+5. Apply the Prisma schema to the Neon production branch:
+
+   ```bash
+   npm run db:deploy
+   ```
+
+   For a first-time local development database, use `npm run db:migrate` instead, then seed optional starter data with `npm run db:seed`.
+
+6. Configure the Vercel project environment with the Neon pooled `DATABASE_URL`, the Neon direct `DATABASE_URL_UNPOOLED` (or `DIRECT_URL`), plus the existing Auth.js and Paystack environment variables. Do not commit `.env.local` or secrets.
+
+7. Verify the app:
+
+   ```bash
+   npm run build
+   npm run start
+   ```
+
+   Open `http://localhost:3000` and test registration/login, product browsing, cart, checkout, and database-backed pages.
+
+## Database connection architecture
+- The Next.js application uses Neon's pooled `DATABASE_URL` through `@prisma/adapter-neon`, which is suitable for Vercel's serverless Node.js runtime.
+- Prisma CLI operations use the direct connection: `DIRECT_URL`, falling back to Neon CLI's `DATABASE_URL_UNPOOLED`, then `DATABASE_URL`.
+- The Prisma data model and existing queries remain unchanged.
+
+## Authentication note
+This repository already uses Auth.js (NextAuth) with the Prisma adapter for credentials and optional Google login. The Neon `auth: true` declaration provisions Neon Managed Auth (Better Auth) as a separate service; it does not automatically replace or connect to Auth.js. The existing Auth.js login remains active to avoid breaking current users. Migrating the application login to Neon Managed Auth requires a deliberate authentication migration and schema/route changes.
 
 ## Paystack setup
 Configure your Paystack webhook URL as:
@@ -46,7 +93,7 @@ This repository is a deployable engineering foundation, not a fully audited prod
 - Add payment reconciliation jobs, refund handling, webhook event deduplication/event ledger and robust handling of payment/stock race conditions.
 - Confirm Paystack subaccount/split-payment or scheduled payout design. The current commission fields calculate internal ledger amounts only; they do not transfer vendor funds.
 - Add automated unit/integration/e2e tests, accessibility review, load testing, security review and legal/privacy/consumer policies.
-- Use managed PostgreSQL with SSL, secrets manager, separate staging/production environments and database migrations in deployment.
+- Use managed Neon PostgreSQL with SSL, separate staging/production environments and database migrations in deployment.
 - Confirm current supported framework/dependency versions and update packages before production deployment.
 
 ## Security notes
