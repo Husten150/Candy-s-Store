@@ -1,0 +1,14 @@
+# Render Blueprint for the Candy Store Next.js service.
+# The explicit --no-frozen-lockfile avoids Render failing before the build
+# when package.json and pnpm-lock.yaml are temporarily out of sync.
+# Commit a freshly generated pnpm-lock.yaml and restore frozen installs
+# before treating this as a production-ready deployment.
+services:
+  - type: web
+    name: candy-store
+    runtime: node
+    buildCommand: corepack enable && pnpm install --no-frozen-lockfile && pnpm run build
+    startCommand: pnpm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22

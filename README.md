@@ -133,3 +133,25 @@ This repository is a deployable engineering foundation, not a fully audited prod
 - Add the production Candy Store URL (and localhost for development, if shown as an allowed origin/redirect setting) to the allowed origins/redirect URLs in Neon Auth.
 - The sign-in page links to `/auth/forgot-password`; the Neon Auth dynamic page also provides its reset-password view. Configure the email sender/provider in Neon Auth so reset emails can be delivered.
 - Google OAuth credentials and email-provider credentials belong in Neon Console, not in source code or committed environment files.
+
+
+## Firebase setup (clean database)
+
+This deployment uses Firebase project `candy-store-85e1e`. Create a Cloud Firestore database and enable Email/Password (and Google if desired) under Firebase Authentication.
+
+### Render environment variables
+
+Set the following public Firebase web-app values:
+
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=candy-store-85e1e.firebaseapp.com`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID=candy-store-85e1e`
+- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=candy-store-85e1e.firebasestorage.app`
+- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=426717009807`
+- `NEXT_PUBLIC_FIREBASE_APP_ID=1:426717009807:web:a8978387bbabb2702c5dfa`
+- `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=G-TMZ253D92N`
+- `FIREBASE_SERVICE_ACCOUNT_JSON`: the complete Firebase Admin service-account JSON, stored as a private Render environment variable. Never commit this JSON or expose its private key.
+
+Add `candy-store-9bnb.onrender.com` to Firebase Authentication > Settings > Authorized domains. The Firebase `authDomain` remains `candy-store-85e1e.firebaseapp.com`; it is not the Render hostname.
+
+The Firebase SDK and server Admin SDK are initialized in `src/lib/firebase/client.ts` and `src/lib/firebase/admin.ts`. The migration of all legacy Prisma-backed marketplace routes is a separate required step; do not remove the old database dependencies until those routes and pages have been migrated and the build passes.

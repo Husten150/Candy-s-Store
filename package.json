@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "next dev",
@@ -32,7 +32,9 @@
     "ws": "^8.18.3",
     "zod": "^3.24.1",
     "@neondatabase/auth": "0.6.0-beta",
-    "@neondatabase/auth-ui": "0.4.0-beta"
+    "@neondatabase/auth-ui": "0.4.0-beta",
+    "firebase": "^12.6.0",
+    "firebase-admin": "^13.6.0"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
