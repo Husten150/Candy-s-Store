@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { getApps, initializeApp, cert } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,14 +13,8 @@ export async function GET() {
     return NextResponse.json({ status: "degraded", checks }, { status: 503 });
   }
   try {
-    const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON!;
-    const account = JSON.parse(raw);
-    const app = getApps()[0] ?? initializeApp({ credential: cert({
-      projectId: account.project_id,
-      clientEmail: account.client_email,
-      privateKey: account.private_key.replace(/\\n/g, "\n"),
-    }), projectId: account.project_id });
-    await getFirestore(app).collection("_health").doc("check").set({ checkedAt: new Date() });
+    const { adminDb } = await import("@/lib/firebase/admin");
+    await adminDb.listCollections();
     return NextResponse.json({ status: "ok", checks, database: "Firestore connected" });
   } catch (error) {
     console.error("Firebase health check failed:", error);
